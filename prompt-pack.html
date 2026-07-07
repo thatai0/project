@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptForge - AI Prompt Pack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    pre { font-family: 'Menlo, Monaco, Consolas, monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen">
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-6 h-6 text-amber-400"></i>
+          <span class="font-bold text-lg hidden sm:inline">PromptForge</span>
+        </div>
+
+        <!-- Search -->
+        <div class="flex-1 max-w-xl">
+          <div class="relative">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search prompts..."
+              class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-amber-500 transition-colors"
+            >
+          </div>
+        </div>
+
+        <!-- Mobile Filter Button -->
+        <button
+          id="mobileFilterBtn"
+          class="md:hidden flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2"
+        >
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span class="text-sm">Filter</span>
+        </button>
+
+        <!-- Desktop AI Filter -->
+        <div class="hidden md:flex items-center gap-2" id="aiFilter">
+          <button data-ai="All" class="ai-btn px-3 py-1.5 text-sm rounded-lg transition-all bg-amber-500 text-slate-900 font-medium">All</button>
+          <button data-ai="ChatGPT" class="ai-btn px-3 py-1.5 text-sm rounded-lg transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">ChatGPT</button>
+          <button data-ai="Claude" class="ai-btn px-3 py-1.5 text-sm rounded-lg transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">Claude</button>
+          <button data-ai="Gemini" class="ai-btn px-3 py-1.5 text-sm rounded-lg transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">Gemini</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Filter Modal -->
+  <div id="mobileFilterModal" class="fixed inset-0 z-50 md:hidden hidden">
+    <div class="absolute inset-0 bg-black/50" id="mobileFilterOverlay"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-80 bg-slate-900 p-6 overflow-y-auto">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="font-bold text-lg">Filters</h3>
+        <button id="closeFilterBtn">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="mb-6">
+        <h4 class="text-sm font-medium text-slate-400 mb-3">AI Platform</h4>
+        <div class="flex flex-wrap gap-2" id="mobileAiFilter">
+          <button data-ai="All" class="mobile-ai-btn px-3 py-1.5 text-sm rounded-lg bg-amber-500 text-slate-900 font-medium">All</button>
+          <button data-ai="ChatGPT" class="mobile-ai-btn px-3 py-1.5 text-sm rounded-lg bg-slate-800 text-slate-300">ChatGPT</button>
+          <button data-ai="Claude" class="mobile-ai-btn px-3 py-1.5 text-sm rounded-lg bg-slate-800 text-slate-300">Claude</button>
+          <button data-ai="Gemini" class="mobile-ai-btn px-3 py-1.5 text-sm rounded-lg bg-slate-800 text-slate-300">Gemini</button>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-medium text-slate-400 mb-3">Categories</h4>
+        <div class="space-y-2" id="mobileCategoryFilter"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex">
+    <!-- Sidebar - Desktop -->
+    <aside class="hidden md:block w-64 shrink-0 border-r border-slate-800 bg-slate-900/50 min-h-[calc(100vh-65px)] sticky top-[65px]">
+      <div class="p-4">
+        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Categories</h3>
+        <nav class="space-y-1" id="categoryNav"></nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 md:p-6">
+      <!-- Category Header -->
+      <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+          <i data-lucide="sparkles" class="w-6 h-6 text-amber-400" id="categoryIcon"></i>
+          <h1 class="text-2xl font-bold" id="categoryTitle">All Prompts</h1>
+        </div>
+        <p class="text-slate-400 text-sm" id="promptCount">30 prompts found</p>
+      </div>
+
+      <!-- Prompts Grid -->
+      <div class="grid gap-4" id="promptsGrid"></div>
+    </main>
+  </div>
+
+  <script>
+    const prompts = [
+      { id: '1', title: 'SEO Blog Post Generator', prompt: `Write a comprehensive, SEO-optimized blog post about [TOPIC].\n\nStructure requirements:\n1. Compelling H1 title (60 characters max)\n2. Meta description (155 characters max)\n3. Introduction with hook\n4. 5-7 H2 subheadings with keywords\n5. Practical examples\n6. Conclusion with CTA\n\nTone: Professional yet conversational`, category: 'content', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['SEO', 'blog', 'marketing'] },
+      { id: '2', title: 'Social Media Calendar', prompt: `Create a 30-day social media calendar for [BRAND].\n\nInclude: Platform, post type, caption, hashtags, best time\nContent mix: 40% educational, 30% promo, 20% BTS, 10% UGC`, category: 'content', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['social', 'calendar', 'marketing'] },
+      { id: '3', title: 'Email Newsletter', prompt: `Write an email newsletter on [TOPIC].\n\nStructure:\n1. Subject line (3 options)\n2. Preview text\n3. Personal greeting\n4. Main content (300-400 words)\n5. Soft CTA`, category: 'content', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['email', 'newsletter'] },
+      { id: '4', title: 'YouTube Script', prompt: `Write a YouTube video script for [TOPIC].\n\nInclude: Hook (15s), Intro (30s), Main content (8-12 min), CTA\nFormat with timing markers and B-roll notes`, category: 'content', ai: ['ChatGPT', 'Claude'], tags: ['YouTube', 'video', 'script'] },
+      { id: '5', title: 'Landing Page Copy', prompt: `Write landing page copy for [PRODUCT].\n\nSections: Hero, Problem, Solution, Social Proof, Offer, FAQ, CTA\nFocus on conversion with clear benefits`, category: 'content', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['landing page', 'copywriting'] },
+      { id: '6', title: 'Feature Implementation', prompt: `Help implement [FEATURE] in [TECH STACK].\n\nProvide: Architecture, steps, schema, API, components, error handling, testing`, category: 'coding', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['feature', 'architecture'] },
+      { id: '7', title: 'Bug Diagnosis', prompt: `Diagnose this bug:\n\nError: [DESCRIBE]\nExpected: [WHAT SHOULD HAPPEN]\nActual: [WHAT'S HAPPENING]\nCode: [PASTE CODE]\n\nProvide root cause, fix, explanation, test suggestions`, category: 'coding', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['debugging', 'bug fix'] },
+      { id: '8', title: 'Code Review', prompt: `Review this code:\n\n[PASTE CODE]\n\nAnalyze: Logic, Performance, Security, Best Practices, Quality`, category: 'coding', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['code review', 'quality'] },
+      { id: '9', title: 'API Design', prompt: `Design a RESTful API for [SERVICE].\n\nInclude: Endpoints, schemas, auth, errors, versioning`, category: 'coding', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['API', 'REST', 'design'] },
+      { id: '10', title: 'Algorithm Explainer', prompt: `Explain [ALGORITHM] like I'm a [LEVEL] developer.\n\nCover: What it is, when to use, how it works, complexity, implementation`, category: 'coding', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['algorithms', 'learning'] },
+      { id: '11', title: 'Business Model Canvas', prompt: `Create a Business Model Canvas for [IDEA].\n\nCover: Partners, Activities, Resources, Value Props, Relationships, Channels, Segments, Costs, Revenue`, category: 'business', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['business model', 'strategy'] },
+      { id: '12', title: 'Competitive Analysis', prompt: `Analyze [PRODUCT] vs [COMPETITORS].\n\nCompare: Features, strengths, weaknesses, market share`, category: 'business', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['competition', 'analysis'] },
+      { id: '13', title: 'Pitch Deck Outline', prompt: `Create a pitch deck for [STARTUP].\n\nSlides: Title, Problem, Solution, Market, Demo, Model, Traction, GTM, Competition, Team, Financials, Ask`, category: 'business', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['pitch deck', 'startup'] },
+      { id: '14', title: 'PRD Template', prompt: `Write a PRD for [FEATURE].\n\nSections: Overview, User Stories, Requirements, Technical Approach, Timeline`, category: 'business', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['PRD', 'product'] },
+      { id: '15', title: 'Story Starter', prompt: `Write the opening scene of a [GENRE] story.\n\nRequirements: Action/intrigue start, protagonist intro, hook ending, 400-600 words`, category: 'creative', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['fiction', 'story'] },
+      { id: '16', title: 'Character Development', prompt: `Create a character for [GENRE].\n\nProfile: Basics, Internal (beliefs, fears, desires), External (goals, conflicts), Backstory`, category: 'creative', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['character', 'fiction'] },
+      { id: '17', title: 'Worldbuilding', prompt: `Build a world for [GENRE].\n\nCover: Geography, Society, Economy, Culture, Tech/Magic, History, Daily Life`, category: 'creative', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['worldbuilding', 'fantasy'] },
+      { id: '18', title: 'Dialogue Polish', prompt: `Improve this dialogue:\n\n[PASTE]\n\nEnhance: Voice, Subtext, Rhythm, Conflict`, category: 'creative', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['dialogue', 'writing'] },
+      { id: '19', title: 'Literature Review', prompt: `Conduct a literature review on [TOPIC].\n\nProvide: Themes, debates, consensus, gaps, seminal papers`, category: 'research', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['research', 'academic'] },
+      { id: '20', title: 'Data Interpretation', prompt: `Interpret these results:\n\n[PASTE DATA]\n\nProvide: Summary, interpretation, limitations, insights, next steps`, category: 'research', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['data', 'analysis'] },
+      { id: '21', title: 'Product Naming', prompt: `Generate names for [PRODUCT].\n\nCategories: Descriptive, Evocative, Invented, Experiential (5 each)`, category: 'brainstorm', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['naming', 'branding'] },
+      { id: '22', title: '10x10 Brainstorm', prompt: `Brainstorm [TOPIC] using 10x10 technique.\n\n10 angles, 5-10 ideas each`, category: 'brainstorm', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['brainstorming', 'ideation'] },
+      { id: '23', title: 'Problem Reframing', prompt: `Reframe this problem:\n\n[YOUR PROBLEM]\n\nTechniques: Invert, Zoom out/in, Perspective shift, Question assumptions`, category: 'brainstorm', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['problem-solving', 'creativity'] },
+      { id: '24', title: 'Value Proposition', prompt: `Create a value proposition for [PRODUCT].\n\nDeliver: Statement, 5 variations, taglines, proof points, objection handling`, category: 'marketing', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['value prop', 'messaging'] },
+      { id: '25', title: 'Ad Copy', prompt: `Write ad copy for [PRODUCT] on [PLATFORM].\n\nInclude: Headlines, text, CTA, A/B test variations`, category: 'marketing', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['advertising', 'copywriting'] },
+      { id: '26', title: 'Concept Explainer', prompt: `Explain [CONCEPT] using Feynman technique.\n\nSimple explanation, technical details, practical application, quiz`, category: 'learning', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['learning', 'teaching'] },
+      { id: '27', title: 'Study Plan', prompt: `Create a study plan for [TOPIC].\n\nInclude: Learning path, weekly schedule, resources, checkpoints`, category: 'learning', ai: ['ChatGPT', 'Claude', 'Gemini'], tags: ['study plan', 'curriculum'] },
+      { id: '28', title: 'Socratic Tutor', prompt: `Act as a Socratic tutor for [TOPIC].\n\nRules: Never tell directly, ask guiding questions, build complexity`, category: 'chat', ai: ['ChatGPT', 'Claude'], tags: ['learning', 'tutoring'] },
+      { id: '29', title: 'Debate Partner', prompt: `Debate me on [TOPIC].\n\nPosition: I argue [YOURS], you argue [OPPOSITE]\nRules: Steel man, engage honestly, acknowledge good points`, category: 'chat', ai: ['ChatGPT', 'Claude'], tags: ['debate', 'critical thinking'] },
+      { id: '30', title: 'Roleplay Partner', prompt: `Roleplay [ROLE] for practice.\n\nScenario: [DESCRIBE]\nStay in character, react realistically, give feedback after`, category: 'chat', ai: ['ChatGPT', 'Claude'], tags: ['roleplay', 'practice'] }
+    ];
+
+    const categories = [
+      { id: 'all', name: 'All Prompts', icon: 'sparkles' },
+      { id: 'content', name: 'Content Creation', icon: 'pen-tool' },
+      { id: 'coding', name: 'Coding & Dev', icon: 'code' },
+      { id: 'business', name: 'Business', icon: 'briefcase' },
+      { id: 'creative', name: 'Creative Writing', icon: 'palette' },
+      { id: 'research', name: 'Research', icon: 'file-text' },
+      { id: 'brainstorm', name: 'Brainstorming', icon: 'lightbulb' },
+      { id: 'marketing', name: 'Marketing', icon: 'target' },
+      { id: 'learning', name: 'Learning', icon: 'book-open' },
+      { id: 'chat', name: 'Conversation', icon: 'message-square' }
+    ];
+
+    let selectedCategory = 'all';
+    let selectedAI = 'All';
+    let searchQuery = '';
+    let copiedId = null;
+
+    lucide.createIcons();
+
+    function renderCategoryNav() {
+      const nav = document.getElementById('categoryNav');
+      nav.innerHTML = categories.map(cat => `
+        <button data-category="${cat.id}" class="cat-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all ${selectedCategory === cat.id ? 'bg-amber-500/20 text-amber-400 font-medium' : 'text-slate-400 hover:text-white hover:bg-slate-800'}">
+          <i data-lucide="${cat.icon}" class="w-4 h-4 shrink-0"></i>
+          <span class="text-sm">${cat.name}</span>
+        </button>
+      `).join('');
+      nav.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => { selectedCategory = btn.dataset.category; renderCategoryNav(); renderPrompts(); });
+      });
+      lucide.createIcons();
+    }
+
+    function renderMobileCategoryFilter() {
+      const container = document.getElementById('mobileCategoryFilter');
+      container.innerHTML = categories.map(cat => `
+        <button data-category="${cat.id}" class="mobile-cat-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all ${selectedCategory === cat.id ? 'bg-amber-500/20 text-amber-400' : 'text-slate-300 hover:bg-slate-800'}">
+          <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+          <span>${cat.name}</span>
+        </button>
+      `).join('');
+      container.querySelectorAll('.mobile-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => { selectedCategory = btn.dataset.category; closeMobileFilter(); renderPrompts(); renderCategoryNav(); });
+      });
+      lucide.createIcons();
+    }
+
+    function getFilteredPrompts() {
+      return prompts.filter(prompt => {
+        const matchesCategory = selectedCategory === 'all' || prompt.category === selectedCategory;
+        const matchesAI = selectedAI === 'All' || prompt.ai.includes(selectedAI);
+        const matchesSearch = searchQuery === '' || prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) || prompt.prompt.toLowerCase().includes(searchQuery.toLowerCase()) || prompt.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+        return matchesCategory && matchesAI && matchesSearch;
+      });
+    }
+
+    async function copyToClipboard(text, id) {
+      try { await navigator.clipboard.writeText(text); copiedId = id; renderPrompts(); setTimeout(() => { copiedId = null; renderPrompts(); }, 2000); } catch (err) { console.error('Failed to copy:', err); }
+    }
+
+    function renderPrompts() {
+      const filtered = getFilteredPrompts();
+      const grid = document.getElementById('promptsGrid');
+      const countEl = document.getElementById('promptCount');
+      const titleEl = document.getElementById('categoryTitle');
+      const cat = categories.find(c => c.id === selectedCategory);
+      titleEl.textContent = cat?.name || 'All Prompts';
+      countEl.textContent = `${filtered.length} prompt${filtered.length !== 1 ? 's' : ''} found${selectedAI !== 'All' ? ` for ${selectedAI}` : ''}`;
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="text-center py-16"><div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="search" class="w-8 h-8 text-slate-600"></i></div><h3 class="text-lg font-medium mb-2">No prompts found</h3><p class="text-slate-400">Try adjusting your filters</p></div>`;
+      } else {
+        grid.innerHTML = filtered.map(prompt => `
+          <article class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden hover:border-slate-700 transition-colors">
+            <div class="p-4 md:p-5">
+              <div class="flex items-start justify-between gap-4 mb-3">
+                <h3 class="font-semibold text-lg">${prompt.title}</h3>
+                <button data-prompt-id="${prompt.id}" class="copy-btn shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${copiedId === prompt.id ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400 hover:bg-amber-500/30'}">
+                  ${copiedId === prompt.id ? '<i data-lucide="check" class="w-4 h-4"></i> Copied!' : '<i data-lucide="copy" class="w-4 h-4"></i> Copy'}
+                </button>
+              </div>
+              <pre class="text-slate-400 text-sm whitespace-pre-wrap bg-slate-800/50 rounded-lg p-4 mb-4 max-h-48 overflow-y-auto">${prompt.prompt}</pre>
+              <div class="flex flex-wrap items-center gap-2">
+                ${prompt.ai.map(ai => `<span class="text-xs px-2 py-1 rounded bg-slate-800 text-slate-300">${ai}</span>`).join('')}
+                <div class="w-px h-4 bg-slate-700 mx-1"></div>
+                ${prompt.tags.map(tag => `<span class="text-xs px-2 py-1 rounded bg-slate-800/50 text-slate-500">#${tag}</span>`).join('')}
+              </div>
+            </div>
+          </article>
+        `).join('');
+        grid.querySelectorAll('.copy-btn').forEach(btn => { btn.addEventListener('click', () => { const promptId = btn.dataset.promptId; const prompt = prompts.find(p => p.id === promptId); if (prompt) copyToClipboard(prompt.prompt, promptId); }); });
+      }
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.ai-btn').forEach(btn => { btn.addEventListener('click', () => { selectedAI = btn.dataset.ai; updateAIFilter(); renderPrompts(); }); });
+    document.querySelectorAll('.mobile-ai-btn').forEach(btn => { btn.addEventListener('click', () => { selectedAI = btn.dataset.ai; updateAIFilter(); renderPrompts(); }); });
+
+    function updateAIFilter() {
+      document.querySelectorAll('.ai-btn').forEach(btn => {
+        btn.classList.toggle('bg-amber-500', btn.dataset.ai === selectedAI);
+        btn.classList.toggle('text-slate-900', btn.dataset.ai === selectedAI);
+        btn.classList.toggle('font-medium', btn.dataset.ai === selectedAI);
+        btn.classList.toggle('bg-slate-800', btn.dataset.ai !== selectedAI);
+        btn.classList.toggle('text-slate-300', btn.dataset.ai !== selectedAI);
+      });
+      document.querySelectorAll('.mobile-ai-btn').forEach(btn => {
+        btn.classList.toggle('bg-amber-500', btn.dataset.ai === selectedAI);
+        btn.classList.toggle('text-slate-900', btn.dataset.ai === selectedAI);
+        btn.classList.toggle('font-medium', btn.dataset.ai === selectedAI);
+        btn.classList.toggle('bg-slate-800', btn.dataset.ai !== selectedAI);
+        btn.classList.toggle('text-slate-300', btn.dataset.ai !== selectedAI);
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderPrompts(); });
+
+    function openMobileFilter() { document.getElementById('mobileFilterModal').classList.remove('hidden'); renderMobileCategoryFilter(); }
+    function closeMobileFilter() { document.getElementById('mobileFilterModal').classList.add('hidden'); }
+    document.getElementById('mobileFilterBtn').addEventListener('click', openMobileFilter);
+    document.getElementById('closeFilterBtn').addEventListener('click', closeMobileFilter);
+    document.getElementById('mobileFilterOverlay').addEventListener('click', closeMobileFilter);
+
+    renderCategoryNav();
+    renderPrompts();
+  </script>
+</body>
+</html>
